@@ -18,13 +18,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Theme tokens match charlysotelo.github.io, plus one color for "the squares from before". */
+/* Theme tokens match charlysotelo.github.io. */
 :root {
   color-scheme: light;
   --bg: #f5f7f2; --bg-alt: #ebefe6; --card: #ffffff; --line: #d6ddd1;
   --ink: #0c1512; --muted: #4b5a52;
   --accent: #0f7a3d; --accent-soft: rgba(15, 122, 61, .1); --on-accent: #ffffff;
-  --old: #d08c00;
   --shadow: 0 1px 2px rgba(12, 21, 18, .06), 0 10px 30px -12px rgba(12, 21, 18, .18);
   --radius: 18px;
   --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -36,7 +35,6 @@
     --bg: #090d10; --bg-alt: #0e1418; --card: #11191e; --line: #1f2b31;
     --ink: #e7efe9; --muted: #9aaba2;
     --accent: #4ade80; --accent-soft: rgba(74, 222, 128, .12); --on-accent: #04230f;
-    --old: #fcd679;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -18px rgba(0, 0, 0, .7);
   }
 }
@@ -45,7 +43,6 @@
   --bg: #090d10; --bg-alt: #0e1418; --card: #11191e; --line: #1f2b31;
   --ink: #e7efe9; --muted: #9aaba2;
   --accent: #4ade80; --accent-soft: rgba(74, 222, 128, .12); --on-accent: #04230f;
-  --old: #fcd679;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -18px rgba(0, 0, 0, .7);
 }
 
@@ -105,9 +102,9 @@ button { font: inherit; color: inherit; }
 .panel hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 
 /* Main layout: the readout and the squares */
-main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding-top: 14px; padding-bottom: 12px; min-height: 0; }
+main.wrap { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding-top: 14px; padding-bottom: 12px; min-height: 0; }
 .readout { display: grid; gap: 2px; align-content: start; }
-#num { font: 700 clamp(54px, 13vw, 124px)/.95 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: 0; }
+#num { white-space: nowrap; font: 700 clamp(54px, 13vw, 124px)/.95 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: 0; }
 #words { font: 600 clamp(20px, 4.2vw, 32px)/1.15 var(--display); color: var(--accent); min-height: 1.15em; letter-spacing: -.01em; transition: opacity .35s; }
 #hint { color: var(--muted); font-size: clamp(15px, 1.8vw, 19px); min-height: 1.5em; margin: 6px 0 0; max-width: 34ch; transition: opacity .35s; }
 #legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-top: 8px; transition: opacity .35s; }
@@ -136,7 +133,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
 #play[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 @media (min-width: 900px) and (min-aspect-ratio: 4/3) {
-  main { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
+  main.wrap { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
   .readout { align-content: center; padding-bottom: 40px; }
   #hint { max-width: 26ch; }
 }
@@ -391,7 +388,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
   let colors = {}, themeVer = 0;
   function readColors() {
     const cs = getComputedStyle(root);
-    colors = { neu: cs.getPropertyValue('--accent').trim(), old: cs.getPropertyValue('--old').trim() };
+    colors = { neu: cs.getPropertyValue('--accent').trim(), old: cs.getPropertyValue('--accent').trim() };
     themeVer++;
   }
 
@@ -413,7 +410,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
   let cacheKey = '', cacheUpTo = 0;
   // Draw squares from..to-1; with v, squares at or past a pop in with a little bounce.
   function drawCells(c2, from, to, view, g, v, snap) {
-    const { a, prev, span } = fill;
+    const { a, span } = fill, prev = 0;
     const size = g.size, round = size >= 7, r = size * .2;
     for (let seg = 0; seg < 2; seg++) {
       const s0 = seg ? Math.max(from, prev) : from, s1 = seg ? to : Math.min(to, prev);
@@ -440,13 +437,13 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, Wd, Hd);
     if (!view) return;
-    const v = visible(now), { a, b, prev, span } = fill;
+    const v = visible(now), { a, b, span } = fill;
     const end = Math.min(b, Math.ceil(v));
     const atRest = !camMoving(now) && !gesture;
     const g = gaps(view.P, atRest);
     if (!atRest) { drawCells(ctx, 0, end, view, g, v, false); return; }
     // At rest, finished squares go to a cached picture so 100,000 of them stay smooth.
-    const key = [view.P, view.ox, view.oy, Wd, Hd, themeVer, prev, a].join();
+    const key = [view.P, view.ox, view.oy, Wd, Hd, themeVer, a].join();
     if (key !== cacheKey) { cacheKey = key; cacheUpTo = 0; cctx.clearRect(0, 0, Wd, Hd); }
     const done = Math.max(Math.min(a, end), Math.min(end, Math.floor(v - span) + 1));
     if (done > cacheUpTo) { drawCells(cctx, cacheUpTo, done, view, g, null, true); cacheUpTo = done; }
@@ -460,6 +457,13 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
   const touch = matchMedia('(hover: none)').matches;
   let shown = -1;
   function showNumber(n) { if (n !== shown) { numEl.textContent = fmt(n); shown = n; } }
+  // Size the big number so the number being counted to fits its column.
+  function fitNum(n) {
+    numEl.style.fontSize = '';
+    numEl.textContent = fmt(n); shown = -1;
+    const w = numEl.clientWidth, sw = numEl.scrollWidth;
+    if (sw > w && w > 0) numEl.style.fontSize = Math.floor(parseFloat(getComputedStyle(numEl).fontSize) * w / sw * .97) + 'px';
+  }
   function breakdown(n) {
     // Place-value words for a typed number, e.g. "1 group of 1,000, 2 big squares of 100 and 3 more."
     const parts = [], add = (k, one, many) => { if (k) parts.push(k + ' ' + (k === 1 ? one : many)); };
@@ -473,12 +477,10 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
     return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] + '.';
   }
   function showDetails(on) {
-    const n = fill.b, prev = fill.prev;
+    const n = fill.b;
     wordsEl.textContent = words(n);
     hintEl.textContent = HINTS[n] || breakdown(n);
-    let html = prev
-      ? '<span><i style="background:var(--old)"></i>' + fmt(prev) + ' from before</span><span><i style="background:var(--accent)"></i>new squares</span>'
-      : '<span><i style="background:var(--accent)"></i>each little square is one</span>';
+    let html = '<span><i style="background:var(--accent)"></i>each little square is one</span>';
     if (n >= 1000) html += '<span>' + (touch ? 'Pinch' : 'Scroll') + ' to look closer</span>';
     legendEl.innerHTML = html;
     for (const el of [wordsEl, hintEl, legendEl]) el.classList.toggle('fade', !on);
@@ -558,7 +560,8 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
     const zoom = reduce.matches || ratio < .05 ? 0 : Math.min(1300, 350 + 450 * ratio);
     moveCam(target, zoom);
     const n = to - from;
-    fill = { a: from, b: to, prev: from, f0: now + zoom, fd: reduce.matches ? 150 : dur, span: Math.max(1, n * .06), done: false };
+    fill = { a: from, b: to, prev: 0, f0: now + zoom, fd: reduce.matches ? 150 : dur, span: Math.max(1, n * .06), done: false };
+    fitNum(to);
     showNumber(from);
     showDetails(false);
     syncControls();
@@ -568,6 +571,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
   function jump(n, prev, dur = 600) {
     fill = { a: n, b: n, prev, f0: 0, fd: 0, span: 1, done: true };
     moveCam(fit(n), reduce.matches ? 0 : dur);
+    fitNum(n);
     showNumber(n);
     showDetails(true);
     syncControls();
@@ -590,6 +594,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
   function restart() {
     fill = { a: 0, b: 1, prev: 0, f0: performance.now() + (reduce.matches ? 0 : 500), fd: reduce.matches ? 0 : 450, span: 1, done: false };
     moveCam(fit(1), reduce.matches ? 0 : 900);
+    fitNum(1);
     showNumber(1);
     showDetails(false);
     syncControls();
@@ -633,6 +638,7 @@ main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12p
     }
     if (best.k3 + 'x' + best.k4 !== shape) layout(best.k3, best.k4);
     if (!cam.to || !userView) setView(fit(fill.b || 1));
+    if (fill.done) { fitNum(fill.b); showNumber(fill.b); }
     draw(performance.now());
   }
   const ro = new ResizeObserver(resize);
