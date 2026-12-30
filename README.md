@@ -27,4 +27,4 @@ Squares sit in rows of 10, ten rows make a square of 100, ten hundreds make a gr
 
 ## Publish with GitHub Pages
 
-The site deploys from the `main` branch, root folder.
+A workflow (`.github/workflows/pages.yml`) deploys the site on every push to `main`. In Settings → Pages, set the source to GitHub Actions.
