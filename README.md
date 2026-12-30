@@ -10,7 +10,6 @@ Live: https://charlysotelo.github.io/big-numbers/
 - **Play** goes through the numbers on its own, with a short pause on each one.
 - **Back** goes to the number before.
 - The **#** button opens *Count up to*: type any number from 1 to 100,000 and the squares count up slowly and stop on exactly that number.
-- The squares from the number before stay yellow, so the old number is easy to compare with the new one.
 - Each number is shown in words with a short comparison (ten is all your fingers, twenty is fingers and toes).
 - Pinch, scroll or drag to look closer at the tiny squares. **See it all** zooms back out.
 - The speaker button reads each number aloud with the device's voice.
