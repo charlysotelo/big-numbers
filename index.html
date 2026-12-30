@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How big are big numbers?</title>
+<meta name="claude:search" content="A kid-friendly animated counting page that shows how big numbers are with a grid of little squares. Each tap of More adds squares, from 1 up to 100,000 in steps of 1, 2 and 5, and every square stays visible as the view zooms out. A play button moves through the steps on its own, and a box counts up to any number typed in; pinch or scroll to look closer. Big numbers, number words and simple comparisons, with light and dark themes and a green accent. Also known as a place-value or number-sense visualizer for young children.">
+<meta name="description" content="An animated grid of little squares that shows a young child how big numbers are, from 1 to 100,000.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How big are big numbers?">
+<meta property="og:description" content="Watch little squares grow from 1 to 100,000, every one of them visible.">
+<meta property="og:url" content="https://charlysotelo.github.io/big-numbers/">
+<link rel="canonical" href="https://charlysotelo.github.io/big-numbers/">
+<meta name="theme-color" content="#090d10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d10'/%3E%3Cg fill='%234ade80'%3E%3Crect x='12' y='12' width='17' height='17' rx='3'/%3E%3Crect x='35' y='12' width='17' height='17' rx='3'/%3E%3Crect x='12' y='35' width='17' height='17' rx='3'/%3E%3C/g%3E%3Crect x='35' y='35' width='17' height='17' rx='3' fill='%23fcd679'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Theme tokens match charlysotelo.github.io, plus one color for "the squares from before". */
+:root {
+  color-scheme: light;
+  --bg: #f5f7f2; --bg-alt: #ebefe6; --card: #ffffff; --line: #d6ddd1;
+  --ink: #0c1512; --muted: #4b5a52;
+  --accent: #0f7a3d; --accent-soft: rgba(15, 122, 61, .1); --on-accent: #ffffff;
+  --old: #d08c00;
+  --shadow: 0 1px 2px rgba(12, 21, 18, .06), 0 10px 30px -12px rgba(12, 21, 18, .18);
+  --radius: 18px;
+  --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #090d10; --bg-alt: #0e1418; --card: #11191e; --line: #1f2b31;
+    --ink: #e7efe9; --muted: #9aaba2;
+    --accent: #4ade80; --accent-soft: rgba(74, 222, 128, .12); --on-accent: #04230f;
+    --old: #fcd679;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -18px rgba(0, 0, 0, .7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090d10; --bg-alt: #0e1418; --card: #11191e; --line: #1f2b31;
+  --ink: #e7efe9; --muted: #9aaba2;
+  --accent: #4ade80; --accent-soft: rgba(74, 222, 128, .12); --on-accent: #04230f;
+  --old: #fcd679;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -18px rgba(0, 0, 0, .7);
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased;
+  overflow: hidden; transition: background-color .3s, color .3s;
+  display: flex; flex-direction: column; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+svg { display: block; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 3.5vw, 40px); }
+
+/* Header: same brand mark and icon buttons as the home page */
+.site { flex: none; border-bottom: 1px solid var(--line); position: relative; z-index: 5;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.site-in { display: flex; align-items: center; gap: 10px; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 600 16px/1 var(--display); text-decoration: none; color: var(--ink); }
+.brand:hover { color: var(--accent); }
+.brand-mark { width: 26px; height: 26px; border-radius: 8px; flex: none; background:
+  radial-gradient(circle at 30% 60%, var(--accent) 0 2.2px, transparent 2.6px),
+  radial-gradient(circle at 50% 42%, var(--accent) 0 2.2px, transparent 2.6px),
+  radial-gradient(circle at 70% 60%, var(--accent) 0 2.2px, transparent 2.6px),
+  var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.site h1 { font: 600 16px/1.2 var(--display); color: var(--muted); margin: 0 auto 0 4px; letter-spacing: -.01em; }
+.site h1::before { content: "/"; margin-right: 10px; color: var(--line); }
+@media (max-width: 560px) { .brand > span:last-child { display: none; } }
+@media (max-width: 430px) { .site h1 { display: none; } .brand { margin-right: auto; } }
+.icon-btn { display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; cursor: pointer; transition: border-color .2s, color .2s; }
+.icon-btn:hover, .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.i-moon, .i-off { display: none !important; }
+:root[data-theme="light"] .i-sun { display: none !important; }
+:root[data-theme="light"] .i-moon { display: block !important; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .i-sun { display: none !important; }
+  :root:not([data-theme]) .i-moon { display: block !important; }
+}
+#soundBtn[aria-pressed="false"] .i-on { display: none; }
+#soundBtn[aria-pressed="false"] .i-off { display: block !important; }
+
+/* Settings panel */
+.panel { position: absolute; right: clamp(14px, 3.5vw, 40px); top: 64px; width: min(340px, calc(100vw - 28px));
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.panel h2 { font: 600 15px/1.2 var(--display); margin: 0 0 10px; color: var(--muted); }
+.panel label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
+.panel label:hover { background: var(--accent-soft); }
+.panel input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.panel small { display: block; color: var(--muted); font-size: 13px; }
+.panel hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+
+/* Main layout: the readout and the squares */
+main { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding-top: 14px; padding-bottom: 12px; min-height: 0; }
+.readout { display: grid; gap: 2px; align-content: start; }
+#num { font: 700 clamp(54px, 13vw, 124px)/.95 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: 0; }
+#words { font: 600 clamp(20px, 4.2vw, 32px)/1.15 var(--display); color: var(--accent); min-height: 1.15em; letter-spacing: -.01em; transition: opacity .35s; }
+#hint { color: var(--muted); font-size: clamp(15px, 1.8vw, 19px); min-height: 1.5em; margin: 6px 0 0; max-width: 34ch; transition: opacity .35s; }
+#legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-top: 8px; transition: opacity .35s; }
+#legend span { display: inline-flex; align-items: center; gap: 7px; }
+#legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex: none; }
+.fade { opacity: 0; }
+
+.stage { touch-action: none; position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  background: radial-gradient(70% 80% at 50% 40%, var(--accent-soft), transparent 75%), var(--bg-alt);
+  box-shadow: var(--shadow); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.btn.fit { position: absolute; top: 10px; right: 10px; min-height: 44px; padding: 0 16px; font-size: 15px;
+  background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.pick label { font-weight: 600; font-size: 15px; }
+.pick input { width: 8.5em; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); font: 600 20px/1 var(--display); font-variant-numeric: tabular-nums; }
+.pick input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.go { min-height: 48px; padding: 0 20px; font-size: 18px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#pickMsg { flex-basis: 100%; font-size: 14px; color: var(--muted); }
+#pickMsg:empty { display: none; }
+.btn.round { width: 64px; min-height: 64px; padding: 0; flex: none; }
+.btn.round svg { width: 26px; height: 26px; }
+#play .i-pause, #play[aria-pressed="true"] .i-play { display: none; }
+#play[aria-pressed="true"] .i-pause { display: block; }
+#play[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  main { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
+  .readout { align-content: center; padding-bottom: 40px; }
+  #hint { max-width: 26ch; }
+}
+
+/* Controls: big targets for small fingers */
+.controls { flex: none; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+.controls .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; cursor: pointer;
+  min-height: 64px; padding: 0 26px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); font: 600 20px/1 var(--display); transition: transform .15s, border-color .2s, opacity .2s, box-shadow .2s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-width: 150px; min-height: 72px; font-size: 24px; }
+.btn.primary:hover { box-shadow: 0 8px 28px -8px var(--accent); }
+.btn.busy { opacity: .6; }
+.btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 360px; }
+#dots b { width: 9px; height: 9px; border-radius: 50%; background: var(--line); transition: background-color .3s, transform .3s; }
+#dots b.done { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#dots b.on { background: var(--accent); transform: scale(1.5); }
+@media (max-width: 480px) {
+  .btn { padding: 0 18px; font-size: 18px; }
+  .btn.primary { min-width: 120px; font-size: 22px; }
+  #dots { gap: 4px; } #dots b { width: 7px; height: 7px; }
+  #backLbl { display: none; }
+  #dots { display: none; }
+  .controls .wrap { justify-content: center; }
+}
+@media (max-height: 640px) and (max-width: 899px) {
+  #num { font-size: clamp(44px, 11vw, 80px); }
+  #hint { margin-top: 2px; }
+  .btn { min-height: 56px; } .btn.primary { min-height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
+<script>
+  /* Same saved theme as charlysotelo.github.io (same origin), applied before first paint. */
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap site-in">
+    <a class="brand" href="/" aria-label="Charly Sotelo, home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Charly Sotelo</span>
+    </a>
+    <h1>How big is it?</h1>
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Say each number out loud" title="Say each number out loud">
+      <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button class="icon-btn" id="pickBtn" type="button" aria-expanded="false" aria-controls="pick" aria-label="Type a number" title="Type a number">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></svg>
+    </button>
+    <button class="icon-btn" id="setBtn" type="button" aria-expanded="false" aria-controls="settings" aria-label="Choose the steps">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
+    </button>
+  </div>
+  <div class="panel" id="settings" hidden>
+    <h2>Steps</h2>
+    <label><input type="radio" name="mode" id="modeFine" value="fine" checked>
+      <span>1, 2, 5 all the way<small>1, 2, 5, 10, 20, 50, 100, 200, 500 … 100,000</small></span></label>
+    <label><input type="radio" name="mode" id="modeJumps" value="jumps">
+      <span>Big jumps after 100<small>1, 2, 5, 10, 20, 50, 100, 1,000, 10,000, 100,000</small></span></label>
+    <hr>
+    <label><input type="checkbox" id="speakBox">
+      <span>Say each number out loud<small>Uses this device's voice.</small></span></label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="readout" aria-live="polite">
+    <p id="num">1</p>
+    <div id="words">one</div>
+    <p id="hint">Just one, like your nose.</p>
+    <div id="legend"></div>
+    <form id="pickForm" autocomplete="off">
+      <div class="pick" id="pick" hidden>
+        <label for="pickIn">Count up to</label>
+        <input id="pickIn" type="text" inputmode="numeric" pattern="[0-9,]*" maxlength="7" placeholder="37" aria-describedby="pickMsg">
+        <button class="btn go" type="submit">Go</button>
+        <span id="pickMsg" role="status"></span>
+      </div>
+    </form>
+  </section>
+  <section class="stage" id="stage" aria-label="Squares. Tap to add more.">
+    <canvas id="cv"></canvas>
+    <button class="btn fit" id="fitBtn" type="button" hidden>See it all</button>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Steps">
+  <div class="wrap">
+    <button class="btn" id="back" type="button" aria-label="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backLbl">Back</span>
+    </button>
+    <div id="dots" aria-hidden="true"></div>
+    <button class="btn round" id="play" type="button" aria-pressed="false" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+    </button>
+    <button class="btn primary" id="next" type="button">
+      <span id="nextLbl">More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- Steps and words ---------- */
+  const SEQS = {
+    fine: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
+    jumps: [1, 2, 5, 10, 20, 50, 100, 1000, 10000, 100000]
+  };
+  const HINTS = {
+    1: 'Just one, like your nose.',
+    2: 'Two, like your eyes.',
+    5: 'Like the fingers on one hand.',
+    10: 'Like all your fingers. Ten squares make a row.',
+    20: 'Like all your fingers and all your toes.',
+    50: 'Five rows of ten.',
+    100: 'Ten rows of ten make one big square.',
+    200: 'Two big squares of 100.',
+    500: 'Five big squares of 100.',
+    1000: 'Ten big squares of 100.',
+    2000: 'Two groups of 1,000.',
+    5000: 'Five groups of 1,000.',
+    10000: 'Ten groups of 1,000. About how many steps you might walk on a busy day.',
+    20000: 'Two groups of 10,000.',
+    50000: 'Five groups of 10,000.',
+    100000: 'Ten groups of 10,000. About as many hairs as a grown-up has on their head.'
+  };
+  const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const small = n => {
+    const parts = [];
+    if (n >= 100) { parts.push(ONES[Math.floor(n / 100)] + ' hundred'); n %= 100; }
+    if (n >= 20) parts.push(TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''));
+    else if (n > 0 || !parts.length) parts.push(ONES[n]);
+    return parts.join(' ');
+  };
+  const words = n => n >= 1000
+    ? small(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + small(n % 1000) : '')
+    : small(n);
+  const fmt = n => n.toLocaleString('en-US');
+
+  /* ---------- Layout: one grid of little squares with place-value gaps ----------
+     Every square is always drawn on its own. Squares sit in rows of 10, 10 rows make a
+     square of 100, 5 x 2 of those make 1,000, and ten 1,000s make 10,000 (2 x 5, or 1 x 10
+     on narrow screens). The 10,000s sit 5 x 2 or 2 x 5, whichever leaves the squares the
+     most room. Wider gaps between the groups keep them easy to see. */
+  const MAX = 100000;
+  const COL = new Uint16Array(MAX), ROW = new Uint16Array(MAX);
+  let shape = '', K3 = 2, K4 = 5, CW = 100, RH = 100;
+  const extCache = new Map();
+  // k3: 1,000s per row inside a 10,000; k4: 10,000s per row.
+  function layout(k3, k4) {
+    shape = k3 + 'x' + k4; K3 = k3; K4 = k4; CW = 50 * k3; RH = 200 / k3;
+    extCache.clear();
+    for (let i = 0; i < MAX; i++) {
+      const d0 = i % 10, d1 = (i / 10 | 0) % 10, d2 = (i / 100 | 0) % 10, d3 = (i / 1000 | 0) % 10, d4 = (i / 10000 | 0) % 10;
+      COL[i] = d0 + 10 * (d2 % 5) + 50 * (d3 % k3) + CW * (d4 % k4);
+      ROW[i] = d1 + 10 * (d2 / 5 | 0) + 20 * (d3 / k3 | 0) + RH * (d4 / k4 | 0);
+    }
+  }
+  function ext(n) {
+    if (extCache.has(n)) return extCache.get(n);
+    let mc = 0, mr = 0;
+    for (let i = 0; i < n; i++) { if (COL[i] > mc) mc = COL[i]; if (ROW[i] > mr) mr = ROW[i]; }
+    const e = { mc, mr };
+    extCache.set(n, e);
+    return e;
+  }
+
+  /* ---------- Sizes in device pixels ----------
+     P is the distance from one square to the next. At rest P and every gap are whole
+     pixels, so each square keeps its own edge, down to one pixel with a one-pixel gap. */
+  let W = 0, H = 0, dpr = 1, Wd = 0, Hd = 0;
+  function gaps(P, snap) {
+    let gi = Math.max(1, P * .16), e2 = Math.max(1, P * 1.6 - 2), e3 = Math.max(2, P * 5 - 8), e4 = Math.max(4, P * 12 - 20);
+    if (snap) { gi = Math.max(1, Math.round(gi)); e2 = Math.round(e2); e3 = Math.round(e3); e4 = Math.round(e4); }
+    return { P, gi, e2, e3, e4, size: P - gi };
+  }
+  const colX = (c, g) => c * g.P + Math.floor(c / 10) * g.e2 + Math.floor(c / 50) * g.e3 + Math.floor(c / CW) * g.e4;
+  const rowY = (r, g) => r * g.P + Math.floor(r / 10) * g.e2 + Math.floor(r / 20) * g.e3 + Math.floor(r / RH) * g.e4;
+  const spanX = (mc, g) => colX(mc, g) + g.size;
+  const spanY = (mr, g) => rowY(mr, g) + g.size;
+  const MINP = 2;
+  const maxP = () => Math.min(Math.min(Wd, Hd) / 3.2, 120 * dpr);
+  function bestP(mc, mr, aw, ah) {
+    // Largest spacing that still fits, then rounded down to whole pixels.
+    let lo = .5, hi = Math.max(1, maxP());
+    for (let k = 0; k < 40; k++) {
+      const m = (lo + hi) / 2, g = gaps(m, false);
+      if (spanX(mc, g) <= aw && spanY(mr, g) <= ah) lo = m; else hi = m;
+    }
+    let P = Math.max(MINP, Math.floor(lo));
+    while (P > MINP) { const g = gaps(P, true); if (spanX(mc, g) <= aw && spanY(mr, g) <= ah) break; P--; }
+    return { P, fits: lo >= MINP };
+  }
+  const pad = () => Math.max(14, Math.min(W, H) * .06) * dpr;
+  function fit(n) {
+    const { mc, mr } = ext(n);
+    let p = pad(), { P } = bestP(mc, mr, Wd - 2 * p, Hd - 2 * p);
+    if (P <= 3) { p = 6 * dpr; P = bestP(mc, mr, Wd - 2 * p, Hd - 2 * p).P; }
+    const g = gaps(P, true);
+    return { P, ox: Math.round((Wd - spanX(mc, g)) / 2), oy: Math.round((Hd - spanY(mr, g)) / 2) };
+  }
+
+  /* ---------- Camera: spacing plus where the first square sits ---------- */
+  let cam = { from: null, to: null, t0: 0, dur: 0 };
+  let userView = false, gesture = false;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
+  const easeBack = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const camMoving = now => cam.from && now < cam.t0 + cam.dur;
+  function camAt(now) {
+    const { from, to, t0, dur } = cam;
+    if (!camMoving(now)) return to;
+    const t = easeIO(Math.max(0, (now - t0) / dur));
+    return { P: from.P * Math.pow(to.P / from.P, t), ox: lerp(from.ox, to.ox, t), oy: lerp(from.oy, to.oy, t) };
+  }
+  function moveCam(to, dur) {
+    const now = performance.now();
+    userView = false; syncFit();
+    cam = { from: dur > 0 ? camAt(now) || to : null, to, t0: now, dur };
+  }
+  function setView(to) { cam = { from: null, to, t0: 0, dur: 0 }; }
+
+  /* ---------- State ---------- */
+  let mode = 'fine', speak = false;
+  try { mode = localStorage.getItem('bignum-mode') === 'jumps' ? 'jumps' : 'fine'; speak = localStorage.getItem('bignum-speak') === '1'; } catch (e) {}
+  let seq = SEQS[mode], step = 0;
+  // fill: squares a..b-1 pop in between f0 and f0 + fd
+  let fill = { a: 0, b: 1, prev: 0, f0: 0, fd: 0, span: 1, done: true };
+  let colors = {}, themeVer = 0;
+  function readColors() {
+    const cs = getComputedStyle(root);
+    colors = { neu: cs.getPropertyValue('--accent').trim(), old: cs.getPropertyValue('--old').trim() };
+    themeVer++;
+  }
+
+  function visible(now) {
+    const { a, b, f0, fd, span } = fill;
+    if (now <= f0) return a;
+    if (fd <= 0 || now >= f0 + fd) return b - 1 + span;
+    const p = easeSine((now - f0) / fd);
+    return a + p * (b - 1 + span - a);
+  }
+  const fillDur = n => {
+    const L = Math.log10(n);
+    return reduce.matches ? 150 : 1000 * (0.45 + 1.1 * L - 0.1 * L * L);
+  };
+
+  /* ---------- Drawing ---------- */
+  const hasRR = typeof ctx.roundRect === 'function';
+  const cache = document.createElement('canvas'), cctx = cache.getContext('2d');
+  let cacheKey = '', cacheUpTo = 0;
+  // Draw squares from..to-1; with v, squares at or past a pop in with a little bounce.
+  function drawCells(c2, from, to, view, g, v, snap) {
+    const { a, prev, span } = fill;
+    const size = g.size, round = size >= 7, r = size * .2;
+    for (let seg = 0; seg < 2; seg++) {
+      const s0 = seg ? Math.max(from, prev) : from, s1 = seg ? to : Math.min(to, prev);
+      if (s1 <= s0) continue;
+      c2.fillStyle = seg ? colors.neu : colors.old;
+      if (round) c2.beginPath();
+      for (let i = s0; i < s1; i++) {
+        let x = view.ox + colX(COL[i], g), y = view.oy + rowY(ROW[i], g);
+        if (x > Wd || y > Hd || x + size < 0 || y + size < 0) continue;
+        let w = size;
+        if (v !== null && i >= a) {
+          const t = (v - i) / span;
+          if (t <= 0) continue;
+          if (t < 1) { const k = easeBack(t); w = size * k; x += (size - w) / 2; y += (size - w) / 2; }
+        }
+        if (round) { if (hasRR) c2.roundRect(x, y, w, w, r * w / size); else c2.rect(x, y, w, w); }
+        else c2.fillRect(x, y, w, w);
+      }
+      if (round) c2.fill();
+    }
+  }
+  function draw(now) {
+    const view = camAt(now);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, Wd, Hd);
+    if (!view) return;
+    const v = visible(now), { a, b, prev, span } = fill;
+    const end = Math.min(b, Math.ceil(v));
+    const atRest = !camMoving(now) && !gesture;
+    const g = gaps(view.P, atRest);
+    if (!atRest) { drawCells(ctx, 0, end, view, g, v, false); return; }
+    // At rest, finished squares go to a cached picture so 100,000 of them stay smooth.
+    const key = [view.P, view.ox, view.oy, Wd, Hd, themeVer, prev, a].join();
+    if (key !== cacheKey) { cacheKey = key; cacheUpTo = 0; cctx.clearRect(0, 0, Wd, Hd); }
+    const done = Math.max(Math.min(a, end), Math.min(end, Math.floor(v - span) + 1));
+    if (done > cacheUpTo) { drawCells(cctx, cacheUpTo, done, view, g, null, true); cacheUpTo = done; }
+    else if (done < cacheUpTo) { cacheKey = ''; return draw(now); }
+    ctx.drawImage(cache, 0, 0);
+    if (end > done) drawCells(ctx, done, end, view, g, v, true);
+  }
+
+  /* ---------- Readout ---------- */
+  const numEl = $('num'), wordsEl = $('words'), hintEl = $('hint'), legendEl = $('legend');
+  const touch = matchMedia('(hover: none)').matches;
+  let shown = -1;
+  function showNumber(n) { if (n !== shown) { numEl.textContent = fmt(n); shown = n; } }
+  function breakdown(n) {
+    // Place-value words for a typed number, e.g. "1 group of 1,000, 2 big squares of 100 and 3 more."
+    const parts = [], add = (k, one, many) => { if (k) parts.push(k + ' ' + (k === 1 ? one : many)); };
+    add(Math.floor(n / 10000), 'group of 10,000', 'groups of 10,000');
+    add(Math.floor(n / 1000) % 10, 'group of 1,000', 'groups of 1,000');
+    add(Math.floor(n / 100) % 10, 'big square of 100', 'big squares of 100');
+    add(Math.floor(n / 10) % 10, 'row of ten', 'rows of ten');
+    const ones = n % 10;
+    if (ones) parts.push(parts.length ? ones + ' more' : ones === 1 ? 'Just one' : ones + ' little squares');
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase() + parts[0].slice(1) + '.';
+    return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] + '.';
+  }
+  function showDetails(on) {
+    const n = fill.b, prev = fill.prev;
+    wordsEl.textContent = words(n);
+    hintEl.textContent = HINTS[n] || breakdown(n);
+    let html = prev
+      ? '<span><i style="background:var(--old)"></i>' + fmt(prev) + ' from before</span><span><i style="background:var(--accent)"></i>new squares</span>'
+      : '<span><i style="background:var(--accent)"></i>each little square is one</span>';
+    if (n >= 1000) html += '<span>' + (touch ? 'Pinch' : 'Scroll') + ' to look closer</span>';
+    legendEl.innerHTML = html;
+    for (const el of [wordsEl, hintEl, legendEl]) el.classList.toggle('fade', !on);
+  }
+  function syncControls() {
+    const n = fill.b;
+    $('back').disabled = n <= 1;
+    $('nextLbl').textContent = n >= seq[seq.length - 1] ? 'Again' : 'More';
+    $('next').classList.toggle('busy', !fill.done);
+    $('dots').innerHTML = seq.map(s => '<b class="' + (s === n ? 'on' : s < n ? 'done' : '') + '"></b>').join('');
+  }
+
+  /* ---------- Speech ---------- */
+  const canSpeak = 'speechSynthesis' in window;
+  if (!canSpeak) { $('soundBtn').hidden = true; $('speakBox').closest('label').hidden = true; }
+  function say(n) {
+    if (!speak || !canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(words(n));
+      u.rate = .85; u.pitch = 1.05;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function setSpeak(on) {
+    speak = on;
+    $('soundBtn').setAttribute('aria-pressed', on);
+    $('speakBox').checked = on;
+    try { localStorage.setItem('bignum-speak', on ? '1' : '0'); } catch (e) {}
+  }
+
+  /* ---------- Play: move through the steps on its own ---------- */
+  let playing = false, playTimer = 0;
+  const PAUSE = 2600;
+  function setPlaying(on) {
+    playing = on;
+    clearTimeout(playTimer);
+    const btn = $('play');
+    btn.setAttribute('aria-pressed', on);
+    btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    if (on) {
+      if (!fill.done) return;               // the step that is running will continue it
+      if (fill.b >= seq[seq.length - 1]) restart(); else next();
+    }
+  }
+  function stepFinished() {
+    if (!playing) return;
+    if (fill.b >= seq[seq.length - 1]) { setPlaying(false); return; }
+    playTimer = setTimeout(() => { if (playing && fill.done) next(); }, PAUSE);
+  }
+
+  /* ---------- Moving between numbers ---------- */
+  let running = false;
+  function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
+  function tick(now) {
+    draw(now);
+    if (!fill.done) {
+      const v = visible(now);
+      showNumber(Math.min(fill.b, Math.max(fill.a, Math.ceil(v - fill.span + 1))));
+      if (now >= fill.f0 + fill.fd) {
+        fill.done = true;
+        showNumber(fill.b);
+        showDetails(true);
+        syncControls();
+        say(fill.b);
+        stepFinished();
+      }
+    }
+    if (fill.done && !camMoving(now) && !gesture) { running = false; draw(now); return; }
+    requestAnimationFrame(tick);
+  }
+  // Pop squares in from `from` up to exactly `to`: zoom out first, then count up.
+  function grow(from, to, dur) {
+    const now = performance.now();
+    const target = fit(to), cur = camAt(now) || target;
+    const ratio = Math.abs(Math.log(target.P / cur.P));
+    const zoom = reduce.matches || ratio < .05 ? 0 : Math.min(1300, 350 + 450 * ratio);
+    moveCam(target, zoom);
+    const n = to - from;
+    fill = { a: from, b: to, prev: from, f0: now + zoom, fd: reduce.matches ? 150 : dur, span: Math.max(1, n * .06), done: false };
+    showNumber(from);
+    showDetails(false);
+    syncControls();
+    kick();
+  }
+  // Show a number complete, with no counting (used for Back and for changing the steps).
+  function jump(n, prev, dur = 600) {
+    fill = { a: n, b: n, prev, f0: 0, fd: 0, span: 1, done: true };
+    moveCam(fit(n), reduce.matches ? 0 : dur);
+    showNumber(n);
+    showDetails(true);
+    syncControls();
+    kick();
+  }
+  const nextIn = n => seq.find(s => s > n);
+  const prevIn = n => { let p = 0; for (const s of seq) if (s < n) p = s; return p; };
+  function next() {
+    if (!fill.done) return;
+    clearTimeout(playTimer);
+    const n = fill.b, to = nextIn(n);
+    if (!to) { restart(); return; }
+    grow(n, to, fillDur(to - n));
+  }
+  function back() {
+    setPlaying(false);
+    const p = prevIn(fill.b);
+    if (p) { jump(p, prevIn(p)); say(p); }
+  }
+  function restart() {
+    fill = { a: 0, b: 1, prev: 0, f0: performance.now() + (reduce.matches ? 0 : 500), fd: reduce.matches ? 0 : 450, span: 1, done: false };
+    moveCam(fit(1), reduce.matches ? 0 : 900);
+    showNumber(1);
+    showDetails(false);
+    syncControls();
+    kick();
+  }
+  // A typed number: count up slowly and stop on exactly that number.
+  function goTo(n) {
+    setPlaying(false);
+    const from = fill.done && n > fill.b ? fill.b : 0;
+    const k = n - from, L = Math.log10(Math.max(1, k));
+    const dur = Math.min(k * 450, 1000 * (2 + 2.5 * L));
+    if (from === 0) { setView(fit(1)); }
+    grow(from, n, dur);
+  }
+  function setMode(m) {
+    if (!SEQS[m]) return;
+    mode = m; seq = SEQS[m];
+    $(m === 'fine' ? 'modeFine' : 'modeJumps').checked = true;
+    try { localStorage.setItem('bignum-mode', m); } catch (e) {}
+    syncControls();
+  }
+
+  /* ---------- Size ---------- */
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    Wd = Math.round(W * dpr); Hd = Math.round(H * dpr);
+    cv.width = Wd; cv.height = Hd; cache.width = Wd; cache.height = Hd; cacheKey = '';
+    // Pick the arrangement of the 10,000s that gives the squares the most room.
+    const p = pad(), aw = Wd - 2 * p, ah = Hd - 2 * p;
+    // Try each arrangement against 100,000 squares, then against 10,000 to break ties.
+    let best = null;
+    for (const [k3, k4] of [[2, 5], [2, 2], [1, 5]]) {
+      const cw = 50 * k3, rh = 200 / k3, keep = [CW, RH];
+      CW = cw; RH = rh;
+      const big = bestP(cw * k4 - 1, rh * (10 / k4) - 1, aw, ah), ten = bestP(cw - 1, rh - 1, aw, ah).P;
+      [CW, RH] = keep;
+      const score = (big.fits ? 1e6 : 0) + big.P * 1000 + ten;
+      if (!best || score > best.score) best = { score, k3, k4 };
+    }
+    if (best.k3 + 'x' + best.k4 !== shape) layout(best.k3, best.k4);
+    if (!cam.to || !userView) setView(fit(fill.b || 1));
+    draw(performance.now());
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+
+  /* ---------- Look closer: drag, pinch and wheel ---------- */
+  const fitBtn = $('fitBtn');
+  function syncFit() { if (fitBtn) fitBtn.hidden = !userView; }
+  function zoomAt(px, py, factor) {
+    const view = camAt(performance.now());
+    const lim = Math.max(maxP() * 2.5, 40 * dpr);
+    const P1 = Math.min(lim, Math.max(MINP, view.P * factor));
+    // Keep the square under the fingers in place (average spacing per row and column).
+    const ax = P => { const g = gaps(P, false); return P + g.e2 / 10 + g.e3 / 50 + g.e4 / CW; };
+    const ay = P => { const g = gaps(P, false); return P + g.e2 / 10 + g.e3 / 20 + g.e4 / RH; };
+    const cx = (px - view.ox) / ax(view.P), cy = (py - view.oy) / ay(view.P);
+    setView({ P: P1, ox: px - cx * ax(P1), oy: py - cy * ay(P1) });
+    userView = true; syncFit();
+  }
+  function settle() {
+    // Back to whole pixels so every square keeps a crisp edge.
+    const v = cam.to;
+    setView({ P: Math.max(MINP, Math.round(v.P)), ox: Math.round(v.ox), oy: Math.round(v.oy) });
+    cacheKey = '';
+    kick();
+  }
+  const pts = new Map();
+  let downAt = 0, moved = false, pinch0 = 0;
+  stage.addEventListener('pointerdown', e => {
+    if (!$('settings').hidden) return;
+    stage.setPointerCapture?.(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { downAt = performance.now(); moved = false; }
+    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = Math.hypot(p.x - q.x, p.y - q.y); moved = true; }
+  });
+  stage.addEventListener('pointermove', e => {
+    const old = pts.get(e.pointerId);
+    if (!old) return;
+    const now = { x: e.clientX, y: e.clientY };
+    if (pts.size === 1) {
+      const dx = now.x - old.x, dy = now.y - old.y;
+      if (!moved && Math.hypot(e.clientX - old.x, e.clientY - old.y) < 1) return;
+      if (!moved) {
+        // A short wobble is still a tap.
+        old.sx = old.sx ?? old.x; old.sy = old.sy ?? old.y;
+        if (Math.hypot(now.x - old.sx, now.y - old.sy) < 10) return;
+        moved = true;
+      }
+      gesture = true;
+      const v = camAt(performance.now());
+      setView({ P: v.P, ox: v.ox + dx * dpr, oy: v.oy + dy * dpr });
+      userView = true; syncFit();
+      pts.set(e.pointerId, { x: now.x, y: now.y, sx: old.sx, sy: old.sy });
+      kick();
+    } else if (pts.size === 2) {
+      pts.set(e.pointerId, now);
+      const [p, q] = [...pts.values()];
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (pinch0 > 0 && d > 0) {
+        gesture = true;
+        const r = stage.getBoundingClientRect();
+        zoomAt(((p.x + q.x) / 2 - r.left) * dpr, ((p.y + q.y) / 2 - r.top) * dpr, d / pinch0);
+        pinch0 = d;
+        kick();
+      }
+    }
+  });
+  function endPointer(e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size) { pinch0 = 0; return; }
+    if (gesture) { gesture = false; settle(); }
+    else if (!moved && e.type === 'pointerup' && performance.now() - downAt < 600 && $('settings').hidden) next();
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  let wheelT = 0;
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    gesture = true;
+    zoomAt((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr, Math.exp(-e.deltaY * .0025));
+    kick();
+    clearTimeout(wheelT);
+    wheelT = setTimeout(() => { gesture = false; settle(); }, 160);
+  }, { passive: false });
+  fitBtn.addEventListener('click', e => { e.stopPropagation(); moveCam(fit(fill.b), reduce.matches ? 0 : 500); kick(); });
+  fitBtn.addEventListener('pointerdown', e => e.stopPropagation());
+
+  /* ---------- Events ---------- */
+  $('next').addEventListener('click', () => { if (playing) clearTimeout(playTimer); next(); });
+  $('back').addEventListener('click', back);
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  const pickRow = $('pick'), pickBtn = $('pickBtn'), pickIn = $('pickIn'), pickMsg = $('pickMsg');
+  pickBtn.addEventListener('click', () => {
+    const open = pickRow.hidden;
+    pickRow.hidden = !open;
+    pickBtn.setAttribute('aria-expanded', open);
+    if (open) pickIn.focus();
+    requestAnimationFrame(resize);
+  });
+  $('pickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = pickIn.value.replace(/[,\s]/g, '');
+    const n = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+    if (!(n >= 1 && n <= MAX)) { pickMsg.textContent = 'Pick a number from 1 to 100,000.'; return; }
+    pickMsg.textContent = '';
+    pickIn.blur();
+    goTo(n);
+  });
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, .panel, form')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+      if (e.target.tagName === 'BUTTON' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); next();
+    } else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.key === 'Escape') closePanel();
+  });
+  $('soundBtn').addEventListener('click', () => { setSpeak(!speak); if (speak) say(fill.b); });
+  $('speakBox').addEventListener('change', e => { setSpeak(e.target.checked); if (speak) say(fill.b); });
+  for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', e => setMode(e.target.value));
+  const panel = $('settings'), setBtn = $('setBtn');
+  function closePanel() { panel.hidden = true; setBtn.setAttribute('aria-expanded', 'false'); }
+  setBtn.addEventListener('click', e => { e.stopPropagation(); const open = panel.hidden; panel.hidden = !open; setBtn.setAttribute('aria-expanded', open); });
+  document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== setBtn) closePanel(); });
+
+  // Theme toggle, same as the home page
+  const themeBtn = $('themeBtn'), darkQ = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : darkQ.matches;
+  const syncTheme = () => { themeBtn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme'); readColors(); draw(performance.now()); };
+  themeBtn.addEventListener('click', () => {
+    const t = isDark() ? 'light' : 'dark';
+    root.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    syncTheme();
+  });
+  darkQ.addEventListener('change', syncTheme);
+  new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /* ---------- Start ---------- */
+  readColors();
+  setSpeak(speak);
+  $(mode === 'fine' ? 'modeFine' : 'modeJumps').checked = true;
+  const start = d => {
+    resize();
+    const n = d && Number.isInteger(d.n) && d.n > 1 && d.n <= MAX ? d.n : 0;
+    if (n) jump(n, d.prev | 0, 0); else restart();
+  };
+  window.claude?.hot?.snapshot(() => ({ n: fill.b, prev: fill.prev }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
